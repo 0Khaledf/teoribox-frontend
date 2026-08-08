@@ -41,6 +41,7 @@ export interface UserProfile {
   profilePictureUrl?: string;
   authProvider?: string;
   roles?: string[];
+  permissions?: string[];
   createdAt?: string;
   lastLoginAt?: string;
   hasUsedFreeTrial?: boolean;

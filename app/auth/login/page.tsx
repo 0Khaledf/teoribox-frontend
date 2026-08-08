@@ -11,9 +11,6 @@ import GoogleSignInButton from "@/app/components/auth/GoogleSignInButton";
 
 import Header from "@/app/components/layout/Header";
 import { useAuth } from "@/auth/hooks/useAuth";
-import { useAppleLogin } from "@/auth/hooks/useAppleLogin";
-import { useGoogleLogin } from "@/auth/hooks/useGoogleLogin";
-import { useAppleAuthorizeUrl } from "@/auth/hooks/useAppleAuthorizeUrl";
 import { useLogin } from "@/auth/hooks/useLogin";
 import Button from "@/app/components/ui/Button";
 import { getErrorMessage } from "@/auth/utils/errors";
@@ -48,40 +45,6 @@ export default function LoginPage() {
   });
 
   const mutation = useLogin();
-  const googleMutation = useGoogleLogin();
-  const appleMutation = useAppleLogin();
-  const appleAuthorizeMutation = useAppleAuthorizeUrl();
-
-  const handleGoogleCredential = async (idToken: string) => {
-    setApiError(null);
-    try {
-      await googleMutation.mutateAsync({ idToken, device: "Web" });
-      router.replace("/subscriptions");
-    } catch (error) {
-      setApiError(getErrorMessage(error, "Google sign-in failed."));
-    }
-  };
-
-  const handleAppleLogin = async () => {
-    setApiError(null);
-    try {
-      const deviceState = typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-      sessionStorage.setItem("teoribox_apple_oauth_state", deviceState);
-      const response = await appleAuthorizeMutation.mutateAsync(deviceState);
-      const authorizeUrl = response.url;
-
-      if (!authorizeUrl) {
-        setApiError("Apple sign-in is not configured.");
-        return;
-      }
-
-      window.location.assign(authorizeUrl);
-    } catch (error) {
-      setApiError(getErrorMessage(error, "Unable to start Apple sign-in."));
-    }
-  };
 
   // Redirect already-authenticated users without reading localStorage directly.
   useEffect(() => {
@@ -114,27 +77,30 @@ export default function LoginPage() {
 
           <div className="mx-auto w-full max-w-[560px]">
             <div className="space-y-4">
-              <GoogleSignInButton
-                disabled={mutation.isPending || googleMutation.isPending || appleMutation.isPending}
-                onCredential={handleGoogleCredential}
-                onError={setApiError}
-              />
+              <GoogleSignInButton />
 
-              <Button
+              <button
                 type="button"
-                variant="outline"
-                fullWidth
-                className="h-12 rounded-xl border border-[#2B3448] bg-[#16202A] px-4 text-white/90 shadow-inner transition-colors hover:bg-[#1B2632] hover:border-[#3B465C] focus-visible:ring-2 focus-visible:ring-[#7480FF]/60"
-                onClick={handleAppleLogin}
-                disabled={appleAuthorizeMutation.isPending || appleMutation.isPending || googleMutation.isPending}
+                aria-label="Continue with Apple"
+                className="flex h-12 w-full items-center justify-center rounded-xl border border-[#2B3448] bg-[#16202A] px-4 text-sm font-semibold text-white/90 shadow-[0_2px_0_rgba(59,68,86,0.9)] transition-colors hover:border-[#3B465C] hover:bg-[#1B2632] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7480FF]/60"
               >
                 <span className="inline-flex items-center justify-center gap-3">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path fill="currentColor" d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.09.8 1.2-.24 2.35-.93 3.63-.84 1.54.12 2.7.73 3.5 1.81-3.18 1.9-2.43 6.08.5 7.25-.58 1.53-1.33 3.05-2.72 4.95ZM12.04 7.25C11.89 4.97 13.74 3.1 15.86 3c.29 2.64-2.39 4.59-3.82 4.25Z"/>
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill="currentColor"
+                      d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.09.8 1.2-.24 2.35-.93 3.63-.84 1.54.12 2.7.73 3.5 1.81-3.18 1.9-2.43 6.08.5 7.25-.58 1.53-1.33 3.05-2.72 4.95ZM12.04 7.25C11.89 4.97 13.74 3.1 15.86 3c.29 2.64-2.39 4.59-3.82 4.25Z"
+                    />
                   </svg>
                   <span>Continue with Apple</span>
                 </span>
-              </Button>
+              </button>
             </div>
 
             <form

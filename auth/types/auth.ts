@@ -164,6 +164,7 @@ export interface MeResponseData {
   profilePictureUrl?: string;
   authProvider?: string;
   roles?: string[];
+  permissions?: string[];
   [key: string]: unknown;
 }
 

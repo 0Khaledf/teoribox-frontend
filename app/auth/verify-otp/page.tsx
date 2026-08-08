@@ -15,7 +15,8 @@ import { useVerifyOtp } from "@/auth/hooks/useVerifyOtp";
 import { useResendOtp } from "@/auth/hooks/useResendOtp";
 import { useRegister } from "@/auth/hooks/useRegister";
 import { login } from "@/auth/authProvider";
-import { useRegistrationFlow } from "@/auth/context/registrationFlow";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { clearPendingRegistration } from "@/store/registrationSlice";
 import type { AuthTokens, Language } from "@/auth/types/auth";
 
 const otpSchema = z.object({
@@ -30,7 +31,10 @@ function VerifyOtpForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const isSignupFlow = searchParams.get("flow") === "signup";
-  const { pendingRegistration, clearPendingRegistration } = useRegistrationFlow();
+  const dispatch = useAppDispatch();
+  const pendingRegistration = useAppSelector(
+    (state) => state.registration.pendingRegistration,
+  );
 
   const [apiError, setApiError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -112,7 +116,7 @@ function VerifyOtpForm() {
         };
 
         login(tokens, "email", false);
-        clearPendingRegistration();
+        dispatch(clearPendingRegistration());
         setSuccessMessage("Email verified and account created successfully.");
         router.replace("/subscriptions");
         return;

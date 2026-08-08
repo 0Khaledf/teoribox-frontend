@@ -12,7 +12,8 @@ import Button from "@/app/components/ui/Button";
 import { getErrorMessage } from "@/auth/utils/errors";
 import { useSendOtp } from "@/auth/hooks/useSendOtp";
 import { useCheckUsername } from "@/auth/hooks/useCheckUsername";
-import { useRegistrationFlow } from "@/auth/context/registrationFlow";
+import { useAppDispatch } from "@/store/hooks";
+import { setPendingRegistration } from "@/store/registrationSlice";
 import type { Gender, Language } from "@/auth/types/auth";
 
 const signupSchema = z
@@ -63,7 +64,7 @@ export default function SignupPage() {
   const fullName = useWatch({ control, name: "fullName", defaultValue: "" });
   const usernameQuery = useCheckUsername(username, fullName);
   const sendOtpMutation = useSendOtp();
-  const { setPendingRegistration } = useRegistrationFlow();
+  const dispatch = useAppDispatch();
 
   const onSubmit = async (data: SignupFormValues) => {
     setApiError(null);
@@ -96,7 +97,7 @@ export default function SignupPage() {
       // Send the OTP first, keep registration data in memory only, then complete
       // registration with the verificationToken returned by /verify-otp.
       await sendOtpMutation.mutateAsync({ email, language: data.language as Language });
-      setPendingRegistration(pendingRegistration);
+      dispatch(setPendingRegistration(pendingRegistration));
       router.replace("/auth/verify-otp?flow=signup");
     } catch (error) {
       setApiError(getErrorMessage(error, "Unable to send the verification code. Please try again."));
